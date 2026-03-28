@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BountyVault — Algorand On-Chain Flow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0e27;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px;
+  }
+  .flowchart {
+    width: 1280px;
+    min-height: 720px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .title-bar {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .title-bar h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .title-bar .sub {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 32px;
+    width: 100%;
+    position: relative;
+  }
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .arrow-down .line {
+    width: 3px;
+    height: 28px;
+    background: linear-gradient(to bottom, #7c3aed, #06b6d4);
+  }
+  .arrow-down .head {
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #06b6d4;
+  }
+  .arrow-down .label {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+    text-align: center;
+    max-width: 140px;
+  }
+  .box {
+    border-radius: 14px;
+    padding: 14px 22px;
+    text-align: center;
+    position: relative;
+    min-width: 200px;
+    max-width: 280px;
+  }
+  .box .icon { font-size: 22px; margin-bottom: 4px; }
+  .box .name { font-weight: 700; font-size: 14px; }
+  .box .desc { font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+  .box.purple {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(124,58,237,0.08));
+    border: 1.5px solid rgba(124,58,237,0.4);
+    box-shadow: 0 0 20px rgba(124,58,237,0.15);
+  }
+  .box.cyan {
+    background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(6,182,212,0.08));
+    border: 1.5px solid rgba(6,182,212,0.4);
+    box-shadow: 0 0 20px rgba(6,182,212,0.15);
+  }
+  .box.gold {
+    background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(16,185,129,0.1));
+    border: 2px solid rgba(245,158,11,0.5);
+    box-shadow: 0 0 40px rgba(245,158,11,0.2), 0 0 80px rgba(16,185,129,0.1);
+    min-width: 300px;
+  }
+  .box.green {
+    background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.08));
+    border: 1.5px solid rgba(16,185,129,0.4);
+    box-shadow: 0 0 20px rgba(16,185,129,0.15);
+  }
+  .box.red {
+    background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.08));
+    border: 1.5px solid rgba(239,68,68,0.4);
+    box-shadow: 0 0 20px rgba(239,68,68,0.15);
+  }
+  .box.orange {
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+    border: 1.5px solid rgba(245,158,11,0.35);
+  }
+  .box.gray {
+    background: rgba(100,116,139,0.12);
+    border: 1.5px solid rgba(100,116,139,0.3);
+  }
+  .diamond {
+    width: 140px;
+    height: 140px;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(6,182,212,0.15));
+    border: 2px solid rgba(124,58,237,0.5);
+    box-shadow: 0 0 30px rgba(124,58,237,0.2);
+    margin: 0 auto;
+  }
+  .diamond-inner {
+    transform: rotate(-45deg);
+    text-align: center;
+  }
+  .diamond-inner .name { font-weight: 700; font-size: 13px; }
+  .diamond-inner .desc { font-size: 10px; color: #a78bfa; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .badge.algo {
+    background: rgba(0,200,168,0.2);
+    border: 1px solid rgba(0,200,168,0.4);
+    color: #00c8a8;
+  }
+  .badge.arc4 {
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.4);
+    color: #a78bfa;
+  }
+  .badge.ipfs {
+    background: rgba(6,182,212,0.2);
+    border: 1px solid rgba(6,182,212,0.4);
+    color: #67e8f9;
+  }
+  .badges-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .branch-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+  }
+  .branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .branch .arrow-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .branch .arrow-label.green-l { color: #10b981; background: rgba(16,185,129,0.15); }
+  .branch .arrow-label.red-l { color: #ef4444; background: rgba(239,68,68,0.15); }
+  .branch .arrow-label.orange-l { color: #f59e0b; background: rgba(245,158,11,0.15); }
+  .state-annot {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .state-annot.global {
+    background: rgba(245,158,11,0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245,158,11,0.3);
+    top: -10px;
+    right: -10px;
+  }
+  .state-annot.local {
+    background: rgba(6,182,212,0.2);
+    color: #67e8f9;
+    border: 1px solid rgba(6,182,212,0.3);
+    top: -10px;
+    left: -10px;
+  }
+  .footer-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+<div class="flowchart">
+  <!-- Title -->
+  <div class="title-bar">
+    <h1>BountyVault — Algorand On-Chain Escrow Flow</h1>
+    <div class="sub">Trustless Bounty Lifecycle · Algorand AVM · ARC4 ABI · PyTEAL (Puya)</div>
+    <div class="badges-row" style="margin-top:10px;">
+      <span class="badge algo">ALGORAND TESTNET</span>
+      <span class="badge arc4">ARC4 ABI</span>
+      <span class="badge ipfs">IPFS / PINATA</span>
+      <span class="badge algo">InnerTransactions</span>
+      <span class="badge arc4">Global + Local State</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Creator Posts -->
+  <div class="box purple">
+    <div class="icon">🏗️</div>
+    <div class="name">Creator Posts Bounty</div>
+    <div class="desc">Title, description & terms uploaded off-chain</div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="line"></div>
+    <div class="head"></div>
+    <div class="label">SHA-256 hash of terms</div>
+  </div>
+
+  <!-- Step 2: IPFS Pin -->
+  <div class="box cyan">
+    <div class="icon">☁️</div>
+    <div class="name">Terms Pinned to IPFS</div>
+    <div class="desc">via Pinata → CID generated → SHA-256 hash computed (32 bytes)</div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="line"></div>
+    <div class="head"></div>
+    <div class="label">Payment Txn + App Call (create_bounty)</div>
+  </div>
+
+  <!-- Step 3: Smart Contract — CENTERPIECE -->
+  <div class="box gold" style="position: relative;">
+    <span class="state-annot global">Global State</span>
+    <span class="state-annot local">Local State</span>
+    <div class="icon" style="font-size: 28px;">⛓️</div>
+    <div class="name" style="font-size: 17px;">ALGO Locked in Smart Contract Escrow</div>
+    <div class="desc" style="font-size: 12px;">
+      ARC4 Application on Algorand AVM<br>
+      <strong>Stores:</strong> creator, terms_hash, reward, deadline, status, max_submissions<br>
+      <strong>Min:</strong> 1 ALGO · <strong>Fee:</strong> &lt;$0.001 · <strong>Finality:</strong> 3.3s
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="line"></div>
+    <div class="head"></div>
+    <div class="label">Worker OptIn + submit_proof()</div>
+  </div>
+
+  <!-- Step 4: Worker Submits -->
+  <div class="box cyan">
+    <div class="icon">📤</div>
+    <div class="name">Worker Submits SHA-256 Proof</div>
+    <div class="desc">Work pinned to IPFS → hash stored in worker's Local State on-chain</div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="line" style="height: 20px;"></div>
+    <div class="head"></div>
+  </div>
+
+  <!-- Step 5: Decision Diamond -->
+  <div style="margin: 8px 0;">
+    <div class="diamond">
+      <div class="diamond-inner">
+        <div class="name">Creator<br>Reviews</div>
+        <div class="desc">On-chain</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branches -->
+  <div class="branch-row" style="margin-top: 16px;">
+    <!-- Approve -->
+    <div class="branch">
+      <div class="arrow-label green-l">✅ APPROVE</div>
+      <div class="arrow-down"><div class="line" style="height:14px; background: #10b981;"></div><div class="head" style="border-top-color: #10b981;"></div></div>
+      <div class="box green">
+        <div class="icon">💰</div>
+        <div class="name">InnerTxn: Auto-Payout</div>
+        <div class="desc">Smart contract sends ALGO to worker via InnerTransaction. Zero intermediaries.</div>
+      </div>
+    </div>
+
+    <!-- Reject -->
+    <div class="branch">
+      <div class="arrow-label orange-l">❌ REJECT</div>
+      <div class="arrow-down"><div class="line" style="height:14px; background: #f59e0b;"></div><div class="head" style="border-top-color: #f59e0b;"></div></div>
+      <div class="box orange">
+        <div class="icon">🔄</div>
+        <div class="name">Worker Can Resubmit</div>
+        <div class="desc">Status reset → slot freed. Submission count decremented.</div>
+      </div>
+    </div>
+
+    <!-- Dispute -->
+    <div class="branch">
+      <div class="arrow-label red-l">⚠️ DISPUTE</div>
+      <div class="arrow-down"><div class="line" style="height:14px; background: #ef4444;"></div><div class="head" style="border-top-color: #ef4444;"></div></div>
+      <div class="box red">
+        <div class="icon">⚖️</div>
+        <div class="name">Dispute Resolution</div>
+        <div class="desc">Evidence hash on IPFS. Funds frozen. Resolve in favor of either party.</div>
+      </div>
+    </div>
+
+    <!-- Expire -->
+    <div class="branch">
+      <div class="arrow-label" style="color: #94a3b8; background: rgba(100,116,139,0.15);">⏰ EXPIRE</div>
+      <div class="arrow-down"><div class="line" style="height:14px; background: #64748b;"></div><div class="head" style="border-top-color: #64748b;"></div></div>
+      <div class="box gray">
+        <div class="icon">↩️</div>
+        <div class="name">Auto-Refund</div>
+        <div class="desc">Deadline passes → anyone can trigger refund_expired() → ALGO returned to creator.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    All transactions are immutable, auditable, and executed on-chain via Algorand AVM. No intermediaries. No custodial risk.
+  </div>
+</div>
+
+</body>
+</html>
